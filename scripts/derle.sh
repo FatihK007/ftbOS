@@ -1,30 +1,19 @@
 #!/bin/bash
 set -e
 
-# ftbOS 1.0 - Galaxy Y GT-S5360 derleme yardimcisi
-# Bu betik Android ICS kaynak agacinin kok dizininde calistirilir.
-
+# ftbOS 1.0 - Galaxy Y GT-S5360 derleme betigi
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$ROOT"
+ANDROID_TOP="$(pwd)"
 
-if [ ! -f build/envsetup.sh ]; then
-    echo "HATA: Android kaynak agaci bulunamadi."
-    echo "Bu betigi ICS kaynak agacinin kok dizinine scripts/derle.sh olarak koyun."
-    exit 1
+if [ ! -f "$ANDROID_TOP/build/envsetup.sh" ]; then
+  echo "HATA: Android ICS kaynak agacinin kok dizininde calistirin."
+  exit 1
 fi
 
-if [ ! -d device/samsung/totoro ]; then
-    echo "HATA: Galaxy Y cihaz agaci eksik."
-    echo "local_manifests/roomservice.xml dosyasini .repo/local_manifests/ altina koyup repo sync yapin."
-    exit 1
-fi
-
-echo "ftbOS icin derleme ortami hazirlaniyor..."
+"$ROOT/scripts/hazirla.sh"
 source build/envsetup.sh
-
-# Cihaz agacindaki urun adi upstream ile uyumlu tutulur.
-lunch full_totoro-eng
+lunch ftbos_totoro-eng
 make -j1 otapackage
 
-echo "Derleme tamamlandiysa ZIP dosyasi out/target/product/totoro/ altindadir."
-echo "Bu ZIP telefona yuklenmeden once kurulum betigi ve bolum islemleri denetlenmelidir."
+echo "Derleme komutu tamamlandi. ZIP dosyasini out/target/product/totoro/ altinda arayin."
+echo "Telefona yuklemeden once updater-script, boot.img ve bolum islemlerini inceleyin."
