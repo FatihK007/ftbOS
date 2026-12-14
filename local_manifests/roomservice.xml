@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+    <!-- Galaxy Y GT-S5360 / totoro için ICS kaynakları -->
+    <project path="device/samsung/totoro"
+             name="CyanogenMod-ARMv6/android_device_samsung_totoro"
+             remote="github"
+             revision="ics" />
+    <project path="device/samsung/bcm21553-common"
+             name="CyanogenMod-ARMv6/android_device_samsung_bcm21553-common"
+             remote="github"
+             revision="ics" />
+    <project path="kernel/samsung/bcm21553-common"
+             name="CyanogenMod-ARMv6/android_kernel_samsung_bcm21553-common"
+             remote="github"
+             revision="ics" />
+    <project path="vendor/samsung"
+             name="CyanogenMod-ARMv6/android_vendor_samsung"
+             remote="github"
+             revision="ics" />
+</manifest>
