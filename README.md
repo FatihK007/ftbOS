@@ -1,76 +1,92 @@
 # ftbOS 1.0
 
-**Unofficial Android 4.0.4 (Ice Cream Sandwich) ROM project for Samsung Galaxy Y GT-S5360 (codename: `totoro`).**
+**Samsung Galaxy Y GT-S5360 (totoro) için Android 4.0.4 tabanlı özel ROM projesi.**
 
-ftbOS is a community/personal ROM project built around the legacy CyanogenMod 9 device platform for the Galaxy Y. The goal is to provide an ftbOS-branded experience while preserving the device-specific components required for the hardware to work.
+ftbOS, Galaxy Y üzerinde çalışan eski Android 4.0.4 / ICS platformunu temel alır. Amaç, cihazın donanım desteğini korurken sistemi ftbOS adı, açılış animasyonu ve arayüz düzenlemeleriyle yeniden hazırlamaktır.
 
-> **Development status: experimental / not ready for installation.**
+> **Durum: Geliştirme aşamasında. Henüz doğrulanmış kurulum paketi değildir.**
 >
-> The repository is being reorganized. No ZIP in this repository should be considered a verified, flashable release until it has passed build, archive-integrity, recovery-install, and first-boot tests on a GT-S5360.
+> Önceki ROM denemesi CWM 5.0.2.8 üzerinde `/system` biçimlendirme aşamasında durmuştur. Bu nedenle hiçbir ZIP şu anda güvenli ve çalışır sürüm olarak sunulmaz.
 
-## Project goals
+## Hedef cihaz
 
-- ftbOS-branded boot animation and startup presentation.
-- Remove CyanogenMod branding from the user-facing boot animation only.
-- Keep required upstream notices, licenses, and attribution for redistributed code.
-- Rework the installer for the Galaxy Y partition layout and compatible recovery.
-- Preserve device-specific kernel, radio, audio, graphics, camera, Wi-Fi, Bluetooth, and sensor support.
-- Document reproducible build and validation steps.
-
-## Target device
-
-| Item | Value |
+| Özellik | Bilgi |
 |---|---|
-| Device | Samsung Galaxy Y |
+| Telefon | Samsung Galaxy Y |
 | Model | GT-S5360 |
-| Device codename | `totoro` |
+| Kod adı | `totoro` |
 | Platform | Broadcom BCM21553 |
-| Android base | Android 4.0.4 / CyanogenMod 9 |
-| Recovery tested during development | ClockworkMod 5.0.2.8 (reported) |
+| Android tabanı | Android 4.0.4 / ICS |
+| Hedef mimari | ARMv6 |
 
-**Do not flash this project on another model.** Device identity and partition layout must be checked before installation.
+**Başka telefonlarda denemeyin.** GT-S5360 ile aynı isimli veya benzer görünen modellerin bölüm yapısı farklı olabilir.
 
-## Repository layout
+## Proje yapısı
 
-The source tree is being rebuilt in stages. Expected project areas:
+- `local_manifests/roomservice.xml`: ICS kaynak ağacına Galaxy Y cihaz, ortak cihaz, kernel ve üretici depolarını ekler.
+- `scripts/derle.sh`: ftbOS derleme hedefini hazırlar ve OTA paketi üretir.
+- `branding/`: ftbOS açılış animasyonu ve marka dosyaları için alan.
+- `docs/`: kurulum hatası, cihaz uyumluluğu ve test notları.
 
-- `device/samsung/totoro/` — device configuration, recovery fstab, product makefiles.
-- `kernel/samsung/bcm21553-common/` — compatible kernel source and configuration.
-- `vendor/samsung/` — required proprietary device components, where legally redistributable.
-- `branding/` — ftbOS boot animation and visual assets.
-- `docs/` — build, installation, testing, and recovery notes.
+Android'in tüm kaynak kodu bu depoya kopyalanmaz. Eski Android kaynak ağacı Repo aracıyla upstream depolardan alınır. Böylece lisanslar ve kaynak geçmişi korunur.
 
-Large upstream Android source trees and proprietary blobs are not copied into this repository automatically. They must be obtained from their respective upstream sources and licenses.
+## Kaynak kodunu indirme
 
-## Build overview
+Linux veya WSL üzerinde:
 
-A complete Android 4.0.4 build environment and the matching legacy toolchain are required. The intended target is:
+```bash
+sudo apt-get update
+sudo apt-get install git curl python2
+mkdir -p ~/ftbOS/source/.repo/local_manifests
+cd ~/ftbOS/source
+repo init -u https://github.com/CyanogenMod-ARMv6/android.git -b ics
+cp /path/to/ftbOS/local_manifests/roomservice.xml .repo/local_manifests/roomservice.xml
+repo sync -j4
+```
 
-```sh
+Repo aracı kurulu değilse önce Android Repo aracını kurun. Çok eski ICS kaynakları güncel derleyicilerle doğrudan derlenmeyebilir; uygun eski Java ve ARM derleyici ortamı gerekir.
+
+## Derleme
+
+Kaynaklar ve gerekli üretici dosyaları hazırlandıktan sonra:
+
+```bash
+cd ~/ftbOS/source
 source build/envsetup.sh
 lunch ftbos_totoro-eng
 make -j1 otapackage
 ```
 
-These commands are a target build workflow, **not a claim that the current repository is already a complete standalone Android source checkout**. The matching manifest, device tree, kernel, vendor files, and toolchain must be present first.
+Bu komutlar hedeflenen derleme akışıdır. Derleme sonucu oluşan ZIP, telefonda denenmeden önce arşiv, kurulum betiği, çekirdek ve bölüm işlemleri açısından kontrol edilmelidir.
 
-## Branding
+## ftbOS markası
 
-The boot animation will display ftbOS branding instead of the CyanogenMod boot-animation slogan. Upstream license files, copyright notices, and required source attributions must remain intact. Branding changes do not remove the project's technical ancestry.
+Kullanıcıya görünen açılış animasyonunda CyanogenMod sloganı yerine ftbOS markası kullanılacaktır. Bu değişiklik yalnızca görsel markalamadır. Kaynak kodundaki lisans, telif ve gerekli atıf metinleri silinmez.
 
-See [Boot animation notes](docs/BOOTANIMATION.md).
+Ayrıntı: [Açılış animasyonu](branding/ACILIS.md).
 
-## Safety and release policy
+## Kurulum hatası ve güvenlik
 
-- Back up personal data before any ROM installation.
-- Never use a kernel or formatter merely because it was used by another Galaxy Y ROM. Verify compatibility with this exact Android base and partition layout.
-- Do not publish an installable ZIP until its updater-script, partition operations, boot image, and recovery compatibility have been reviewed.
-- A successful ZIP integrity check alone does not prove that a ROM can be installed or boot.
+Önceki kurulum betiği `/dev/block/stl9` üzerinde EXT4 biçimlendirme komutundan sonra `Aborted` hatası vermiştir. Bunun nedeni kesinleşmeden biçimlendirme satırı körlemesine silinmemeli veya başka ROM'a ait kernel kullanılmamalıdır.
 
-## Credits and licensing
+- Android içindeki root yetkisi, CWM'nin ZIP kurma yetkisinden farklıdır.
+- CWM 5.0.2.8'in bölüm ve dosya sistemi desteği cihaz üzerinde doğrulanmalıdır.
+- CM7 kernel'i, ICS tabanlı ftbOS için uyumlu kabul edilmez.
+- Yedek almadan `/system`, `/data` veya `/cache` biçimlendirmeyin.
+- ZIP'in açılabilir olması, telefona kurulabildiği anlamına gelmez.
 
-ftbOS is an independent project and is not affiliated with Samsung or the former CyanogenMod project. Device-tree, kernel, Android framework, and other upstream components remain subject to their original licenses and copyright notices. Preserve all applicable notices when using or redistributing those components.
+## Test listesi
 
-## Current status
+- [ ] Temiz kaynak eşitlemesi
+- [ ] Derleme ortamı ve ARM araç zinciri doğrulaması
+- [ ] Kernel ve ramdisk incelemesi
+- [ ] Cihaz bölüm tablosu ve recovery fstab karşılaştırması
+- [ ] Kurulum betiği denetimi
+- [ ] ZIP bütünlük kontrolü
+- [ ] GT-S5360 üzerinde kurulum ve ilk açılış
+- [ ] Wi-Fi, Bluetooth, ses, kamera, şebeke, USB ve sensör testleri
 
-See [PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the current rebuild checklist and known blockers.
+## Lisans ve teşekkür
+
+ftbOS, Samsung veya CyanogenMod tarafından desteklenen/resmî bir ürün değildir. Android, çekirdek, cihaz ağacı ve üretici bileşenleri kendi lisanslarına tabidir. Her bileşenin lisans ve telif bildirimleri korunmalıdır.
+
